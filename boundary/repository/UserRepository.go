@@ -2,10 +2,10 @@ package repositoryInterface
 
 import (
 	"context"
-	"example_project/boundary/dto"
+	userEntity "example_project/domain/entity/user"
 )
 
 type UserRepository interface {
-	Save(ctx context.Context, user *dto.UserResponseDTO) error
-	GetUserByID(ctx context.Context, userID string) (*dto.UserResponseDTO, error)
+	Save(ctx context.Context, user *userEntity.User) error
+	GetUserByID(ctx context.Context, userID string) (*userEntity.User, error)
 }
