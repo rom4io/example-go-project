@@ -2,23 +2,24 @@ package userRepo
 
 import (
 	"context"
-	"example_project/boundary/dto"
+	userEntity "example_project/domain/entity/user"
 	loggerInterface "example_project/infrastructure/logger/interface"
+	"example_project/test/domain/entity/entityStub"
 )
 
 type UserRepo struct {
 	logger loggerInterface.Logger
 }
 
-func (u *UserRepo) Save(ctx context.Context, user *dto.UserResponseDTO) error {
+func (u *UserRepo) Save(ctx context.Context, user *userEntity.User) error {
 	//TODO implement me
 	u.logger.Info(ctx, "userRepo implement me")
 
 	return nil
 }
 
-func (u *UserRepo) GetUserByID(ctx context.Context, userID string) (*dto.UserResponseDTO, error) {
+func (u *UserRepo) GetUserByID(ctx context.Context, userID string) (*userEntity.User, error) {
 	//TODO implement me
 	u.logger.Info(ctx, "userRepo implement me")
-	return &dto.UserResponseDTO{UserID: userID}, nil
+	return entityStub.GetFullCompletedUser(), nil
 }

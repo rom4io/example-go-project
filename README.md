@@ -1,4 +1,4 @@
-# Example-Project
+# Example Project Light
 
 
 
@@ -15,14 +15,14 @@ Already a pro? Just edit this README.md and make it your own. Want to make it ea
 
 ```
 cd existing_repo
-git remote add origin https://gitlab.31338.ru/study-go/levelup_go_4/example-project.git
+git remote add origin https://gitlab.dbdev.pro/study-go/example-project-light.git
 git branch -M main
 git push -uf origin main
 ```
 
 ## Integrate with your tools
 
-- [ ] [Set up project integrations](https://gitlab.31338.ru/study-go/levelup_go_4/example-project/-/settings/integrations)
+- [ ] [Set up project integrations](https://gitlab.dbdev.pro/study-go/example-project-light/-/settings/integrations)
 
 ## Collaborate with your team
 
