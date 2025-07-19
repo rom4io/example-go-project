@@ -7,6 +7,8 @@ import (
 )
 
 type UserUseCaseInterface interface {
-	Create(ctx context.Context, createUserDTO *dto.CreateUserDTO) (*userEntity.User, error)
-	GetUserByID(ctx context.Context, userID string) (*userEntity.User, error)
+	CreateAdmin(ctx context.Context, createData *dto.CreateAdminUserDTO) (*dto.UserResponseDTO, error)
+	Registration(ctx context.Context, registrationUserDTO *dto.RegistrationUserDTO) (*dto.UserResponseDTO, error)
+	GetUserByID(ctx context.Context, userIDStr string, executorRole string) (*userEntity.User, error)
+	GetMe(ctx context.Context, userIDStr string) (*userEntity.User, error)
 }

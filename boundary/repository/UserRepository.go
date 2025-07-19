@@ -7,5 +7,5 @@ import (
 
 type UserRepository interface {
 	Save(ctx context.Context, user *userEntity.User) error
-	GetUserByID(ctx context.Context, userID string) (*userEntity.User, error)
+	GetUserByID(ctx context.Context, userID *userEntity.UserID) (*userEntity.User, error)
 }

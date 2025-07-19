@@ -18,7 +18,7 @@ func (u *UserRepo) Save(ctx context.Context, user *userEntity.User) error {
 	return nil
 }
 
-func (u *UserRepo) GetUserByID(ctx context.Context, userID string) (*userEntity.User, error) {
+func (u *UserRepo) GetUserByID(ctx context.Context, userID *userEntity.UserID) (*userEntity.User, error) {
 	//TODO implement me
 	u.logger.Info(ctx, "userRepo implement me")
 	return entityStub.GetFullCompletedUser(), nil

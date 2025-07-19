@@ -5,28 +5,35 @@ import (
 	userRest "example_project/adapter/controllers/rest"
 	userRepo "example_project/adapter/repository"
 	userUseCase "example_project/domain/usecase"
+	jwtservice "example_project/infrastructure/jwtService"
+	jwtServiceInterface "example_project/infrastructure/jwtService/interface"
 	"example_project/infrastructure/logger"
+	loggerInterface "example_project/infrastructure/logger/interface"
 	"example_project/infrastructure/logger/zapLogger"
 	"example_project/infrastructure/restServer"
 	"example_project/initService"
 	"fmt"
+	"time"
 )
 
 const ServicePort = ":8080"
 const securityContext = "local"
 const AppID = "example_project"
+const JWTSecretKeyEnv = "JWT_SECRET_KEY"
 
 var StopChan = make(chan struct{})
 
 func main() {
+	ctx := context.Background()
 	logger := initLogger()
-	server := restServer.NewMuxServer(logger)
+	jwtService, err := initJWTService(ctx, logger)
+	server := restServer.NewMuxServer(logger, jwtService)
 	userRepoDummy, err := userRepo.NewBuilder().Logger(logger).Build()
 	if err != nil {
 		stopService(logger, err)
 		return
 	}
-	useCase, err := userUseCase.NewBuilder().UserRepo(userRepoDummy).Build()
+	useCase, err := userUseCase.NewBuilder().UserRepo(userRepoDummy).JWTService(jwtService).Build()
 	if err != nil {
 		stopService(logger, err)
 		return
@@ -50,18 +57,28 @@ func main() {
 	<-StopChan
 }
 
-func initLogger() *commonlogger.Logger {
+func initJWTService(ctx context.Context, logger loggerInterface.Logger) (jwtServiceInterface.JWTService, error) {
+	jwtService, err := jwtservice.NewBuilder().Secret(JWTSecretKeyEnv).Build()
+	if err != nil {
+		logger.Error(ctx, err)
+		return nil, err
+	}
+
+	return jwtService, nil
+}
+
+func initLogger() loggerInterface.Logger {
 	loggerService := commonlogger.NewLoggerService(StopChan)
 	zap := zapLogger.NewZapLogger(AppID, securityContext)
 	loggerService.AddLogger("zap", zap)
-	loggerService.Start()
 
 	logger := commonlogger.NewLogger(loggerService.GetInputChan())
 	loggerService.Start()
 	return logger
 }
 
-func stopService(logger *commonlogger.Logger, err error) {
+func stopService(logger loggerInterface.Logger, err error) {
+	time.Sleep(200 * time.Millisecond)
 	logger.Error(context.Background(), err)
 	logger.Info(context.Background(), " stopped")
 }

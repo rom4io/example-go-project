@@ -7,6 +7,7 @@ import (
 	userRestRequest "example_project/adapter/controllers/rest/request"
 	"example_project/adapter/controllers/rest/serializer"
 	usecaseInterface "example_project/boundary/domain/usecase"
+	jwtservice "example_project/infrastructure/jwtService"
 	loggerInterface "example_project/infrastructure/logger/interface"
 	"example_project/infrastructure/restServer"
 	"fmt"
@@ -19,8 +20,8 @@ type UserController struct {
 	logger      loggerInterface.Logger
 }
 
-func (c *UserController) CreateUser(w http.ResponseWriter, r *http.Request) {
-	requestData := &userRestRequest.CreateUserRequest{}
+func (c *UserController) RegisterUser(w http.ResponseWriter, r *http.Request) {
+	requestData := &userRestRequest.RegistrationUserRequest{}
 	requestBody, err := c.GetBody(r)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusForbidden)
@@ -32,7 +33,63 @@ func (c *UserController) CreateUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	createdUser, err := c.userUseCase.Create(r.Context(), requestData.GetCreateUserDto())
+	responseDTO, err := c.userUseCase.Registration(r.Context(), requestData.GetRegistrationUserDto())
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusForbidden)
+		return
+	}
+
+	response, err := serializer.SerializeUserResponse(responseDTO)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusForbidden)
+		return
+	}
+
+	c.JSONResponse(w, r, response, http.StatusCreated)
+}
+
+func (c *UserController) CreateAdminUser(w http.ResponseWriter, r *http.Request) {
+	requestData := &userRestRequest.CreateAdminUserRequest{}
+	requestBody, err := c.GetBody(r)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusForbidden)
+		return
+	}
+	err = json.NewDecoder(bytes.NewReader(requestBody)).Decode(requestData)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusForbidden)
+		return
+	}
+
+	createdUser, err := c.userUseCase.CreateAdmin(r.Context(), requestData.GetCreateAdminUserDto())
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusForbidden)
+		return
+	}
+
+	serializeUser, err := serializer.SerializeUserResponse(createdUser)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusForbidden)
+		return
+	}
+
+	c.JSONResponse(w, r, serializeUser, http.StatusCreated)
+}
+
+func (c *UserController) GetUserByID(w http.ResponseWriter, r *http.Request) {
+	executorRole, err := GetStrParamFromCtx(r.Context(), jwtservice.UserRoleKey)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusForbidden)
+		return
+	}
+
+	userID, err := GetRouteParamFromCtx(r.Context(), "userID")
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusForbidden)
+		return
+	}
+
+	createdUser, err := c.userUseCase.GetUserByID(r.Context(), userID, executorRole)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusForbidden)
 		return
@@ -47,26 +104,26 @@ func (c *UserController) CreateUser(w http.ResponseWriter, r *http.Request) {
 	c.JSONResponse(w, r, serializeUser, http.StatusCreated)
 }
 
-func (c *UserController) GetUserByID(w http.ResponseWriter, r *http.Request) {
-	userID, err := GetRouteParamFromCtx(r.Context(), "userID")
+func (c *UserController) Me(w http.ResponseWriter, r *http.Request) {
+	executorUserID, err := GetStrParamFromCtx(r.Context(), jwtservice.UserIDKey)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusForbidden)
 		return
 	}
 
-	createdUser, err := c.userUseCase.GetUserByID(r.Context(), userID)
+	user, err := c.userUseCase.GetMe(r.Context(), executorUserID)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusForbidden)
 		return
 	}
 
-	serializeUser, err := serializer.SerializeUser(createdUser)
+	response, err := serializer.SerializeUser(user)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusForbidden)
 		return
 	}
 
-	c.JSONResponse(w, r, serializeUser, http.StatusCreated)
+	c.JSONResponse(w, r, response, http.StatusCreated)
 }
 
 func (c *UserController) GetBody(r *http.Request) ([]byte, error) {
@@ -114,4 +171,16 @@ func GetRouteParamFromCtx(ctx context.Context, key string) (string, error) {
 		return "", ErrParameterNotFoundByKey(key)
 	}
 	return val, nil
+}
+
+func GetStrParamFromCtx(ctx context.Context, key jwtservice.ContextKey) (string, error) {
+	value := ctx.Value(key)
+	if value == nil {
+		return "", ErrParameterNotFoundByKey(string(key))
+	}
+	valueStr, ok := value.(string)
+	if !ok {
+		return "", ErrParseCtxParams
+	}
+	return valueStr, nil
 }
