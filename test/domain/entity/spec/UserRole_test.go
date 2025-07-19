@@ -36,7 +36,7 @@ func (s *UserRoleShould) TestOf_InvalidAction_ReturnError() {
 func (s *UserRoleShould) TestOf_ValidActionStr_ReturnAction() {
 	validActions := []string{
 		spec.UserRoles.Customer().String(),
-		spec.UserRoles.StaffMember().String(),
+		spec.UserRoles.Employee().String(),
 	}
 
 	for _, validAction := range validActions {

@@ -22,6 +22,8 @@ func NewUserRouter(
 }
 
 func (r *UserRouter) RegisterRoutes() {
-	r.server.RegisterPublicRoute("POST", "/user/create", r.controller.CreateUser)
-	r.server.RegisterPublicRoute("GET", "/user/{userID}", r.controller.GetUserByID)
+	r.server.RegisterPublicRoute("POST", "/user/create", r.controller.CreateAdminUser)
+	r.server.RegisterPublicRoute("POST", "/user/register", r.controller.RegisterUser)
+	r.server.RegisterPrivateRoute("GET", "/user/me", r.controller.Me)
+	r.server.RegisterPrivateRoute("GET", "/user/{userID}", r.controller.GetUserByID)
 }

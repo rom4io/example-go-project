@@ -1,7 +1,8 @@
 package dto
 
+import userEntity "example_project/domain/entity/user"
+
 type UserResponseDTO struct {
-	UserID   string
-	Username string
-	Email    string
+	User  *userEntity.User
+	Token string
 }

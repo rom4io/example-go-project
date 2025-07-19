@@ -8,27 +8,33 @@ func (u UserRole) String() string {
 }
 
 const (
-	customerUserRole    = "customer"
-	staffMemberUserRole = "staffMember"
+	adminUserRole    = "admin"
+	customerUserRole = "customer"
+	employeeRole     = "employee"
 )
 
 var UserRoles = UserRoleEnum{
-	customerUserRole:    customerUserRole,
-	staffMemberUserRole: staffMemberUserRole,
+	adminUserRole:    adminUserRole,
+	customerUserRole: customerUserRole,
+	employeeRole:     employeeRole,
 }
 
 func (e UserRoleEnum) Customer() UserRole {
 	return e[customerUserRole]
 }
 
-func (e UserRoleEnum) StaffMember() UserRole {
-	return e[staffMemberUserRole]
+func (e UserRoleEnum) Employee() UserRole {
+	return e[employeeRole]
 }
 
-func (e UserRoleEnum) Of(code string) (UserRole, error) {
-	role, ok := e[code]
+func (e UserRoleEnum) Admin() UserRole {
+	return e[adminUserRole]
+}
+
+func (e UserRoleEnum) Of(roleStr string) (UserRole, error) {
+	role, ok := e[roleStr]
 	if !ok {
-		return "", ErrUnsupportedUserRole(code)
+		return "", ErrUnsupportedUserRole(roleStr)
 	}
 
 	return role, nil
