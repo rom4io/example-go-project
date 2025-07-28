@@ -10,6 +10,7 @@ import (
 	"example_project/infrastructure/logger"
 	loggerInterface "example_project/infrastructure/logger/interface"
 	"example_project/infrastructure/logger/zapLogger"
+	"example_project/infrastructure/mongo"
 	"example_project/infrastructure/restServer"
 	"example_project/initService"
 	"fmt"
@@ -20,6 +21,9 @@ const ServicePort = ":8080"
 const securityContext = "local"
 const AppID = "example_project"
 const JWTSecretKeyEnv = "JWT_SECRET_KEY"
+const mongoUserCollection = "user"
+const mongoDBName = "example_project"
+const mongoURI = "mongodb://localhost:27017"
 
 var StopChan = make(chan struct{})
 
@@ -28,12 +32,22 @@ func main() {
 	logger := initLogger()
 	jwtService, err := initJWTService(ctx, logger)
 	server := restServer.NewMuxServer(logger, jwtService)
-	userRepoDummy, err := userRepo.NewBuilder().Logger(logger).Build()
+	mongoDatabase, err := mongo.InitMongoDatabase(mongoURI, mongoDBName)
 	if err != nil {
 		stopService(logger, err)
 		return
 	}
-	useCase, err := userUseCase.NewBuilder().UserRepo(userRepoDummy).JWTService(jwtService).Build()
+	mongoRepo, err := mongo.NewMongoRepositoryBuilder().MongoDB(mongoDatabase).Logger(logger).Build()
+	if err != nil {
+		stopService(logger, err)
+		return
+	}
+	userRepository, err := userRepo.NewUserRepositoryBuilder().MongoRepository(mongoRepo).Collection(mongoUserCollection).Logger(logger).Build()
+	if err != nil {
+		stopService(logger, err)
+		return
+	}
+	useCase, err := userUseCase.NewBuilder().UserRepository(userRepository).JWTService(jwtService).Build()
 	if err != nil {
 		stopService(logger, err)
 		return

@@ -37,6 +37,13 @@ func (e *UserEmails) InitNewEmail(newEmail emailPrimitive.Email) error {
 	return nil
 }
 
+func EmailsFrom(notActivatedEmail, activatedEmail *UserEmail) *UserEmails {
+	return &UserEmails{
+		activatedEmail:    activatedEmail,
+		notActivatedEmail: notActivatedEmail,
+	}
+}
+
 func (e *UserEmails) GenerateActivationCode() (string, error) {
 	if e.notActivatedEmail == nil {
 		return "", ErrNonActivatedEmailNotExist

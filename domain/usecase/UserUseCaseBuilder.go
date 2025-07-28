@@ -18,7 +18,7 @@ func NewBuilder() *Builder {
 	}
 }
 
-func (b *Builder) UserRepo(userRepo repositoryInterface.UserRepository) *Builder {
+func (b *Builder) UserRepository(userRepo repositoryInterface.UserRepository) *Builder {
 	b.userUseCase.userRepo = userRepo
 	return b
 }
