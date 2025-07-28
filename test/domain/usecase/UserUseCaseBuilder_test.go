@@ -21,7 +21,7 @@ func TestUserUseCaseBuilderShould(t *testing.T) {
 
 func (s *UserUseCaseBuilderShould) TestBuild_ValidParams_ReturnUseCase() {
 	actualUserUseCase, err := userUseCase.NewBuilder().
-		UserRepo(repoMock.GetUserRepository()).
+		UserRepository(repoMock.GetUserRepository()).
 		JWTService(jwtservice.NewJWTServiceMock()).
 		Build()
 

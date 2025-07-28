@@ -20,7 +20,7 @@ func (c *userUseCaseTestCommon) SetupUseCase() {
 	c.userRepoMock = repoMock.GetUserRepository()
 
 	userUC, err := userUseCase.NewBuilder().
-		UserRepo(c.userRepoMock).
+		UserRepository(c.userRepoMock).
 		JWTService(jwtservice.NewJWTServiceMock()).
 		Build()
 	if err != nil {
