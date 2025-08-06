@@ -2,9 +2,12 @@ package main
 
 import (
 	"context"
-	userRest "example_project/adapter/controllers/rest"
+	"example_project/adapter/controller/grpc"
+	userRest "example_project/adapter/controller/rest"
 	userRepo "example_project/adapter/repository"
+	commonUserProto "example_project/common/user/adapter/gateway/grpc/proto"
 	userUseCase "example_project/domain/usecase"
+	"example_project/infrastructure/grpc"
 	jwtservice "example_project/infrastructure/jwtService"
 	jwtServiceInterface "example_project/infrastructure/jwtService/interface"
 	"example_project/infrastructure/logger"
@@ -18,12 +21,14 @@ import (
 )
 
 const ServicePort = ":8080"
+const ServiceGRPCPort = ":50050"
 const securityContext = "local"
 const AppID = "example_project"
 const JWTSecretKeyEnv = "JWT_SECRET_KEY"
 const mongoUserCollection = "user"
 const mongoDBName = "example_project"
 const mongoURI = "mongodb://localhost:27017"
+const MaxRecvMsgSize = 1024 * 1024 * 20
 
 var StopChan = make(chan struct{})
 
@@ -47,6 +52,11 @@ func main() {
 		stopService(logger, err)
 		return
 	}
+	userEventDrivenRepository, err := userRepo.NewUserEventDrivenRepositoryBuilder().MongoRepository(mongoRepo).Collection(mongoUserCollection).Logger(logger).Build()
+	if err != nil {
+		stopService(logger, err)
+		return
+	}
 	useCase, err := userUseCase.NewBuilder().UserRepository(userRepository).JWTService(jwtService).Build()
 	if err != nil {
 		stopService(logger, err)
@@ -60,6 +70,26 @@ func main() {
 		stopService(logger, err)
 		return
 	}
+	userEventDrivenController, err := userGRPC.NewUserEventDrivenControllerBuilder().
+		UserEventDrivenRepository(userEventDrivenRepository).
+		LogPublisher(logger).
+		Build()
+	if err != nil {
+		stopService(logger, err)
+		return
+	}
+	grpcServer, err := grpc.NewServerBuilder().
+		Port(ServiceGRPCPort).
+		StopCh(StopChan).
+		AddServiceInfo(&commonUserProto.UserEventDrivenService_ServiceDesc, userEventDrivenController).
+		ServerOptions(&grpc.ServerOptions{MaxRecvMsgSize: MaxRecvMsgSize}).
+		LogPublisher(logger).
+		Build()
+	if err = grpcServer.Start(); err != nil {
+		stopService(logger, err)
+		return
+	}
+
 	router := initService.NewUserRouter(server, userController)
 	router.RegisterRoutes()
 

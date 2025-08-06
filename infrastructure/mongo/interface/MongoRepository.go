@@ -8,8 +8,6 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
-type TransactionCallbackFunc func(ctx context.Context, repository MongoRepository) (interface{}, error)
-
 type MongoRepository interface {
 	Insert(ctx context.Context, collectionName string, data interface{}) (string, error)
 
