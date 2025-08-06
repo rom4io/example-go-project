@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+option go_package = "common/user/adapter/gateway/grpc/proto";
+
+package common.UserService.schema;
+
+service UserEventDrivenService {
+  rpc GetUserByID(GetByIDRequest) returns (GetUserResponse);
+}
+
+message GetByIDRequest {
+  string userID = 1;
+}
+
+message GetUserResponse {
+  User userResponse = 1;
+}
+
+
+message User {
+  string userID = 1;
+  common.UserService.schema.Profile profile = 2;
+  string role = 3;
+  string email = 4;
+  string phone = 5;
+  int64 createdAt = 6;
+  int64 lastLoginAt = 7;
+}
+
+message Profile {
+  string profileID = 1;
+  string firstName = 2;
+  string lastName = 3;
+  string patronymic = 4;
+  string avatarFileID = 5;
+}

@@ -1,7 +1,7 @@
 package initService
 
 import (
-	userRest "example_project/adapter/controllers/rest"
+	userRest "example_project/adapter/controller/rest"
 	restServerInterface "example_project/infrastructure/restServer/interface"
 )
 

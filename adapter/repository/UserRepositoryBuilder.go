@@ -1,4 +1,4 @@
-package userRepo
+package userRepository
 
 import (
 	"example_project/infrastructure/errors"
